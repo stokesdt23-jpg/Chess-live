@@ -887,7 +887,11 @@ function bindAuthEvents() {
   });
   document.getElementById('auth-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const fd = new FormData(e.target);
+    const form = e.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn.disabled) return; // ignore extra clicks/submits while one is in flight
+    submitBtn.disabled = true;
+    const fd = new FormData(form);
     const payload = Object.fromEntries(fd.entries());
     const endpoint = state.authMode === 'login' ? '/api/auth/login' : '/api/auth/register';
     try {
@@ -898,6 +902,7 @@ function bindAuthEvents() {
       if (!state.user.skillLevel) showSkillOnboarding();
     } catch (err) {
       document.getElementById('auth-error').textContent = err.message;
+      submitBtn.disabled = false;
     }
   });
 }

@@ -149,7 +149,18 @@ async function handleApi(req, res, pathname, query) {
       return send(res, 400, { error: 'Username (3+) and password (4+) are required.' });
     }
     if (Auth.getUserByUsername(username)) return send(res, 400, { error: 'Username already taken.' });
-    const user = Auth.createUser({ username, email, password, displayName });
+    let user;
+    try {
+      user = Auth.createUser({ username, email, password, displayName });
+    } catch (err) {
+      // Two near-simultaneous registrations for the same username can both pass
+      // the check above and race to INSERT; the loser hits the UNIQUE constraint.
+      // Treat that the same as "already taken" instead of a raw 500.
+      if (String(err && err.message).includes('UNIQUE')) {
+        return send(res, 400, { error: 'Username already taken.' });
+      }
+      throw err;
+    }
     const session = Auth.createSession(user.id);
     Auth.setSessionCookie(res, session.token);
     Auth.touchStreak(user);
