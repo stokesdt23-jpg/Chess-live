@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: chess-live
+    runtime: node
+    plan: starter
+    buildCommand: "true" # no dependencies to install — zero-dependency app
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 22.5.0
+      - key: DATA_DIR
+        value: /var/data
+      - key: STRIPE_SECRET_KEY
+        sync: false # set manually in the Render dashboard — do not commit real keys
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+    disk:
+      name: chess-live-data
+      mountPath: /var/data
+      sizeGB: 1
