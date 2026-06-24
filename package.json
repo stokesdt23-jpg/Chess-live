@@ -7,8 +7,8 @@
     "node": ">=22.5.0"
   },
   "scripts": {
-    "start": "node --no-warnings server/server.js",
-    "dev": "node --no-warnings server/server.js"
+    "start": "node --no-warnings --experimental-sqlite server/server.js",
+    "dev": "node --no-warnings --experimental-sqlite server/server.js"
   },
   "dependencies": {}
 }
